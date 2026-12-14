@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkReportCustomFieldsValues from '@/components/invoices/WorkReportCustomFieldsValues.vue'
 import DensityToggle from '@/components/ui/DensityToggle.vue'
 import { useDocumentDensity } from '@/composables/useDocumentDensity'
 import { useWindowRefresh } from '@/composables/useWindowRefresh'
@@ -4359,7 +4360,7 @@ const { control: densityControl, density: documentDensity } = useDocumentDensity
           </thead>
           <tbody class="divide-y divide-neutral-100">
             <tr v-for="(it, i) in workReport.items" :key="i">
-              <td class="px-5 py-2 text-neutral-800 whitespace-pre-wrap">{{ it.description }}</td>
+              <td class="px-5 py-2 text-neutral-800 whitespace-pre-wrap">{{ it.description }}<WorkReportCustomFieldsValues :item="it" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" /></td>
               <td v-if="workReport.effective_display_options?.date !== false && wrHasDates" class="px-4 py-2 text-neutral-600 whitespace-nowrap">{{ formatDate(it.work_date) }}</td>
               <td v-if="workReport.effective_display_options?.hours !== false" class="px-4 py-2 text-right font-mono">{{ (it.duration_minutes != null ? formatDuration(it.duration_minutes) : Number(it.hours).toLocaleString('cs', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) }}</td>
               <td v-if="wrShow.rate" class="px-4 py-2 text-right font-mono">{{ formatHourlyRate(it.rate, invoice.currency) }}</td>
@@ -4378,7 +4379,7 @@ const { control: densityControl, density: documentDensity } = useDocumentDensity
         <!-- Mobile: stack karet -->
         <div class="md:hidden divide-y divide-neutral-100" :class="{ 'wr-compact': workReport.effective_display_options?.compact }">
           <div v-for="(it, i) in workReport.items" :key="`m-${i}`" class="p-3 space-y-1">
-            <div class="text-sm whitespace-pre-wrap text-neutral-800">{{ it.description }}</div>
+            <div class="text-sm whitespace-pre-wrap text-neutral-800">{{ it.description }}<WorkReportCustomFieldsValues :item="it" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" /></div>
             <div class="flex items-baseline justify-between text-xs text-neutral-500">
               <span v-if="workReport.effective_display_options?.date !== false && wrHasDates" class="font-mono">{{ formatDate(it.work_date) }}</span>
               <span v-else></span>

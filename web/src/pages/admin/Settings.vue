@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkReportCustomFieldsSettings from '@/components/invoices/WorkReportCustomFieldsSettings.vue'
 import PdfAppearanceSettings from '@/components/settings/PdfAppearanceSettings.vue'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -72,6 +73,7 @@ function syncSupplierStore(s: Supplier) {
     dimensions_enabled: s.dimensions_enabled ?? false,
     dashboard_work_reports: s.dashboard_work_reports ?? true,
     tags_enabled: s.tags_enabled ?? false,
+    work_report_custom_fields: s.work_report_custom_fields ?? null,
   })
 }
 
@@ -374,9 +376,10 @@ const originalFiscalStartMonth = ref<number>(1)
 // Podoba výkazu práce se posílá jen při změně: server vrací výsledné volby, a kdyby je
 // formulář posílal pokaždé, z firmy bez nastavení (NULL) by se stala výslovná hodnota.
 const originalWorkReportDisplay = ref('')
+const originalWorkReportCustom = ref('')
 const workReportDisplayKey = (options: Supplier['work_report_display_options']) =>
-  JSON.stringify((['compact', 'date', 'hours', 'rate', 'amount'] as const)
-    .map(key => options?.[key] ?? (key !== 'compact')))
+  JSON.stringify((['compact', 'date', 'hours', 'rate', 'amount', 'custom_text_1', 'custom_text_2', 'custom_text_3'] as const)
+    .map(key => options?.[key] ?? (key !== 'compact' && !key.startsWith('custom_text_'))))
 const FISCAL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
 
 const naceResolved = ref<NaceResolved | null>(null)
@@ -408,6 +411,7 @@ async function load() {
     originalAccountingMode.value = supplier.value.accounting_mode ?? 'tax_evidence'
     originalFiscalStartMonth.value = supplier.value.fiscal_year_start_month ?? 1
     originalWorkReportDisplay.value = workReportDisplayKey(supplier.value.work_report_display_options)
+    originalWorkReportCustom.value = JSON.stringify(supplier.value.work_report_custom_fields ?? null)
   } finally { loading.value = false }
   loadSampleStatus()
   loadVatRegistrationCheck()
@@ -600,6 +604,8 @@ async function saveSupplier() {
       credit_note_auto_offset: supplier.value.credit_note_auto_offset ?? false,
       dashboard_work_reports: supplier.value.dashboard_work_reports ?? true,
       tags_enabled: supplier.value.tags_enabled ?? false,
+      ...(JSON.stringify(supplier.value.work_report_custom_fields ?? null) !== originalWorkReportCustom.value
+        ? { work_report_custom_fields: supplier.value.work_report_custom_fields ?? null } : {}),
       ...(auth.canWrite('settings.invoice_defaults') ? {
         default_payment_due_days: supplier.value.default_payment_due_days,
         default_payment_due_unit: supplier.value.default_payment_due_unit,
@@ -756,6 +762,7 @@ async function saveSupplier() {
     originalAccountingMode.value = supplier.value.accounting_mode ?? 'tax_evidence'
     originalFiscalStartMonth.value = supplier.value.fiscal_year_start_month ?? 1
     originalWorkReportDisplay.value = workReportDisplayKey(supplier.value.work_report_display_options)
+    originalWorkReportCustom.value = JSON.stringify(supplier.value.work_report_custom_fields ?? null)
     if (handOffToActivation) {
       // Uloženo je vše kromě režimu; ten přepne až průvodce po doúčtování.
       toast.info(t('activation.error.backfill_required'))
@@ -1254,6 +1261,7 @@ async function confirmTaxRepDelete() {
             </label>
             <p class="text-xs text-neutral-500 mt-1 ml-6">{{ t('settings.tags_enabled_hint') }}</p>
           </div>
+          <WorkReportCustomFieldsSettings v-if="auth.canWrite('settings.company')" v-model="supplier.work_report_custom_fields" class="md:col-span-2" />
           <PdfAppearanceSettings v-if="auth.canWrite('settings.branding')" class="md:col-span-2" :model-value="supplier" part="main"
             @change="Object.assign(supplier, $event)" />
           <div v-if="auth.canWrite('settings.payment_qr')" class="md:col-span-2 border-t border-neutral-200 pt-4 space-y-3">

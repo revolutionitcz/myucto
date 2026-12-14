@@ -116,7 +116,7 @@ describe('WorkReportModal účtování výkazu', () => {
     vm.billingPending = pending
     const invoice = { id: 42, invoice_type: 'invoice', client_id: 1, currency_id: 1, currency: 'CZK', items: [], prices_include_vat: true }
     const get = vi.spyOn(invoicesApi, 'get').mockResolvedValue(invoice as any)
-    const saveReport = vi.spyOn(invoicesApi, 'saveWorkReport').mockResolvedValue({} as any)
+    const saveReport = vi.spyOn(invoicesApi, 'saveWorkReport').mockImplementation(async (_id, payload) => ({ items: payload.items } as any))
     const materials = vi.spyOn(invoicesApi, 'saveWorkReportMaterials').mockResolvedValue({} as any)
     const update = vi.spyOn(invoicesApi, 'update').mockResolvedValue(invoice as any)
     const preview = vi.spyOn(workReportBillingApi, 'preview').mockResolvedValue({ fingerprint: 'current' } as any)
@@ -141,7 +141,7 @@ it('výkaz bez šablony neposílá automaticky předvyplněné období jako změ
   vm.wrItems = [{ description: 'Služba', hours: 1, duration_minutes: 60, rate: 100 }]
   const invoice = { id: 42, invoice_type: 'invoice', items: [] }
   const get = vi.spyOn(invoicesApi, 'get').mockResolvedValue(invoice as any)
-  const report = vi.spyOn(invoicesApi, 'saveWorkReport').mockResolvedValue({} as any)
+  const report = vi.spyOn(invoicesApi, 'saveWorkReport').mockImplementation(async (_id, payload) => ({ items: payload.items } as any))
   const materials = vi.spyOn(invoicesApi, 'saveWorkReportMaterials').mockResolvedValue({} as any)
   const update = vi.spyOn(invoicesApi, 'update').mockResolvedValue(invoice as any)
   try {
@@ -171,7 +171,7 @@ describe('WorkReportModal potvrzení uložení bez přenosu', () => {
     }
     const inv = { id: 42, invoice_type: 'invoice', project_id: null, items: [row] }
     const get = vi.spyOn(invoicesApi, 'get').mockResolvedValue(inv as any)
-    const saveReport = vi.spyOn(invoicesApi, 'saveWorkReport').mockResolvedValue({} as any)
+    const saveReport = vi.spyOn(invoicesApi, 'saveWorkReport').mockImplementation(async (_id, payload) => ({ items: payload.items } as any))
     const materials = vi.spyOn(invoicesApi, 'saveWorkReportMaterials').mockResolvedValue({} as any)
     const update = vi.spyOn(invoicesApi, 'update').mockResolvedValue(inv as any)
     const preview = vi.spyOn(workReportBillingApi, 'preview').mockResolvedValue({ fingerprint: 'current' } as any)
@@ -200,7 +200,7 @@ describe('WorkReportModal neúspěšné načtení existujícího výkazu', () =>
     const reportGet = vi.spyOn(invoicesApi, 'getWorkReport').mockRejectedValue(new Error('Načtení výkazu selhalo'))
     const units = vi.spyOn(codebooksApi, 'units').mockResolvedValue([])
     const vat = vi.spyOn(codebooksApi, 'vatRates').mockResolvedValue([])
-    const reportSave = vi.spyOn(invoicesApi, 'saveWorkReport').mockResolvedValue({} as any)
+    const reportSave = vi.spyOn(invoicesApi, 'saveWorkReport').mockImplementation(async (_id, payload) => ({ items: payload.items } as any))
     const update = vi.spyOn(invoicesApi, 'update').mockResolvedValue({} as any)
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     try {
@@ -281,5 +281,28 @@ describe('WorkReportModal pořadí sekcí', () => {
       expect(sections[0]?.text()).toContain('invoice.work_report')
       expect(sections[0]?.text()).not.toContain('invoice.work_report_material')
     } finally { [get, report, units, vat, list].forEach(mock => mock.mockRestore()); wrapper.unmount() }
+  })
+})
+
+describe('WorkReportModal vlastní pole a obnovená id', () => {
+  it('při opakovaném uložení pošle nová id a zachová i vypnuté vlastní pole', async () => {
+    const vm = modalVm()
+    const invoice = { id: 42, items: [], currency: 'CZK', prices_include_vat: false }
+    let nextId = 100
+    const get = vi.spyOn(invoicesApi, 'get').mockResolvedValue(invoice as any)
+    const report = vi.spyOn(invoicesApi, 'saveWorkReport').mockImplementation(async (_id, payload) => ({
+      items: payload.items.map(row => ({ ...row, id: ++nextId })),
+    } as any))
+    const materials = vi.spyOn(invoicesApi, 'saveWorkReportMaterials').mockResolvedValue({} as any)
+    const update = vi.spyOn(invoicesApi, 'update').mockResolvedValue(invoice as any)
+    try {
+      const row = { id: 21, description: 'Syntetická práce', hours: 1, duration_minutes: null, rate: 1000, custom_text_1: 'Úkol 42', custom_text_2: 'Vypnutá hodnota' }
+      vm.wrItems = [row]
+      await vm.save()
+      expect(report.mock.calls[0]?.[1].items[0]).toMatchObject({ id: 21, custom_text_1: 'Úkol 42', custom_text_2: 'Vypnutá hodnota' })
+      await vm.save()
+      expect(report.mock.calls[1]?.[1].items[0]).toMatchObject({ id: 101, custom_text_1: 'Úkol 42', custom_text_2: 'Vypnutá hodnota' })
+      expect(vm.error).toBe('')
+    } finally { get.mockRestore(); report.mockRestore(); materials.mockRestore(); update.mockRestore() }
   })
 })

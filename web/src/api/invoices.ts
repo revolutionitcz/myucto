@@ -1634,7 +1634,13 @@ export interface InvoiceAttachment {
   uploaded_at: string
 }
 
+export type WorkReportCustomKey = 'custom_text_1' | 'custom_text_2' | 'custom_text_3'
+export type WorkReportCustomFields = Partial<Record<WorkReportCustomKey, { enabled: boolean; label: string }>>
+
 export interface WorkReportItem {
+  custom_text_1?: string | null
+  custom_text_2?: string | null
+  custom_text_3?: string | null
   id?: number
   description: string
   work_date?: string | null
@@ -1657,6 +1663,9 @@ export interface WorkReportMaterial {
 }
 
 export interface WorkReportDisplayOptions {
+  custom_text_1?: boolean
+  custom_text_2?: boolean
+  custom_text_3?: boolean
   compact: boolean
   date: boolean
   hours: boolean
@@ -1665,6 +1674,7 @@ export interface WorkReportDisplayOptions {
 }
 
 export interface WorkReport {
+  effective_custom_fields?: WorkReportCustomFields | null
   billing_preview?: WorkReportBillingPreview | null
   billing_template_id?: number | null
   billing_snapshot?: WorkReportBillingSnapshot | null
@@ -1699,6 +1709,10 @@ export interface WorkReportPayload {
   title: string
   vat_rate_id?: number | null
   items: Array<{
+    id?: number
+    custom_text_1?: string | null
+    custom_text_2?: string | null
+    custom_text_3?: string | null
     description: string
     work_date?: string | null
     duration_minutes?: number | null

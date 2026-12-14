@@ -914,6 +914,14 @@ uvidíte záznam o změně měny s počtem zneplatněných PDF.
 - Jeden e-mail s víc fakturami nelze poslat, každá faktura jde v samostatném e-mailu.
 - Po odeslání e-mailu nejde PDF stáhnout zpět. Pokud se klient zeptá, je v jeho schránce.
 
+
+#### Vlastní pole ve výkazu práce
+
+Zapnuté vlastní pole se v PDF vypíše jako „Popisek: hodnota“ pod popisem práce,
+pouze pokud je ve volbách výkazu povoleno pro odběratele. Nepřidává sloupec.
+Bez zapnutých polí je podoba výkazu stejná. Koncept přebírá aktuální popisky;
+vystavený výkaz zachová jejich historický snímek i při novém vykreslení PDF.
+
 ## 16.11 Související kapitoly
 
 - [14. Faktury](14_Faktury.md) - seznam, filtry a hromadné akce

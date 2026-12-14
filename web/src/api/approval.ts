@@ -20,6 +20,9 @@ publicApi.interceptors.request.use((config) => {
 })
 
 export interface PublicApprovalWorkReportItem {
+  custom_text_1?: string | null
+  custom_text_2?: string | null
+  custom_text_3?: string | null
   id: number
   description: string
   work_date: string | null
@@ -40,6 +43,7 @@ export interface PublicApprovalWorkReportMaterial {
 }
 
 export interface PublicApprovalWorkReport {
+  effective_custom_fields?: import('./invoices').WorkReportCustomFields | null
   billing_enabled?: boolean
   billing_preview?: PublicWorkReportBillingPreview | null
   billing_period?: string | null

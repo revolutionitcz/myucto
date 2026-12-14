@@ -11,7 +11,8 @@
 please find attached a work report{% if invoice.project_name %} for project "{{ invoice.project_name }}"{% endif %}{% if invoice.client_company_name %} on behalf of {{ invoice.client_company_name }}{% endif %} awaiting your approval.
 
 {% if work_report %}Report:        {{ work_report.title }}
-{% if (work_report.effective_display_options.hours ?? true) and work_report.total_hours > 0 %}Total hours:   {{ work_report.total_hours|number_format(2, '.', ',') }} h
+{% for item in work_report.items|default([]) %}{% for key, definition in work_report.effective_custom_fields|default({}) %}{% if definition.enabled and work_report.effective_display_options[key]|default(false) and item[key]|default('') is not empty %}{{ item.description }} — {{ definition.label }}: {{ item[key] }}
+{% endif %}{% endfor %}{% endfor %}{% if (work_report.effective_display_options.hours ?? true) and work_report.total_hours > 0 %}Total hours:   {{ work_report.total_hours|number_format(2, '.', ',') }} h
 {% endif %}{% if work_report.billing_snapshot|default(null) and (work_report.effective_display_options.amount ?? true) %}{% for row in work_report.billing_preview.items|default([]) %}{{ row.description }}: {{ row.total_amount|number_format(2, '.', ',') }} {{ invoice.currency }}
 {% endfor %}{% endif %}{% if work_report.material_total > 0 %}{{ work_report.material_title|default('Material') }}:      {{ work_report.material_total|number_format(2, '.', ',') }} {{ invoice.currency }}
 {% endif %}{% if (work_report.effective_display_options.amount ?? true) or work_report.total_amount == 0 %}Amount:        {{ (work_report.total_amount + work_report.material_total)|number_format(2, '.', ',') }} {{ invoice.currency }}

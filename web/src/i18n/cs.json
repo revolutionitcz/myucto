@@ -1,4 +1,12 @@
 {
+  "workReportCustomFields": {
+    "title": "Vlastní pole výkazu práce",
+    "hint": "Zapnutá pole se vyplňují v editoru. Odběratel je uvidí jen po samostatném povolení v nastavení zobrazení výkazu. Přejmenování a vypnutí zachová údaje již vystavených výkazů.",
+    "use": "Používat pole {number}",
+    "label": "Název pole {number}",
+    "show_recipient": "Zobrazit odběrateli: {label}",
+    "disabled": "pole je vypnuté"
+  },
   "document_list_filter": {
     "select_row": "Vybrat doklad {document}",
     "open": "Pokročilé filtry",

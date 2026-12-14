@@ -26,7 +26,7 @@
           <td style="padding:4px 0;color:#7A748C;width:42%;">Výkaz</td>
           <td style="padding:4px 0;font-weight:600;color:#15131D;">{{ work_report.title }}</td>
         </tr>
-        {% if (work_report.effective_display_options.hours ?? true) and work_report.total_hours > 0 %}
+{% for item in work_report.items|default([]) %}{% for key, definition in work_report.effective_custom_fields|default({}) %}{% if definition.enabled and work_report.effective_display_options[key]|default(false) and item[key]|default('') is not empty %}<tr><td style="padding:4px 0;">{{ item.description }}</td><td style="padding:4px 0;">{{ definition.label }}: {{ item[key] }}</td></tr>{% endif %}{% endfor %}{% endfor %}        {% if (work_report.effective_display_options.hours ?? true) and work_report.total_hours > 0 %}
         <tr>
           <td style="padding:4px 0;color:#7A748C;">Hodin celkem</td>
           <td style="padding:4px 0;font-family:monospace;font-weight:600;">{{ work_report.total_hours|number_format(2, ',', ' ') }} h</td>

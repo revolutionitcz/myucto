@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import WorkReportDisplaySettings from '@/components/invoices/WorkReportDisplaySettings.vue'
 import type { Supplier } from '@/api/settings'
 
-type PdfSettings = Pick<Supplier, 'invoice_pdf_monochrome' | 'invoice_pdf_show_issued_by' | 'invoice_pdf_show_line_discount' | 'invoice_pdf_compact_items' | 'invoice_pdf_compact_header' | 'invoice_pdf_bank_in_footer' | 'invoice_pdf_bank_always' | 'invoice_pdf_show_item_code' | 'invoice_pdf_hide_item_with_vat' | 'invoice_pdf_show_base_qty' | 'work_report_display_options'>
+type PdfSettings = Pick<Supplier, 'invoice_pdf_monochrome' | 'invoice_pdf_show_issued_by' | 'invoice_pdf_show_line_discount' | 'invoice_pdf_compact_items' | 'invoice_pdf_compact_header' | 'invoice_pdf_bank_in_footer' | 'invoice_pdf_bank_always' | 'invoice_pdf_show_item_code' | 'invoice_pdf_hide_item_with_vat' | 'invoice_pdf_show_base_qty' | 'work_report_display_options' | 'work_report_custom_fields'>
 /** `main` = běžné volby a výkaz, `nonstandard` = jen nestandardní volby, výchozí obojí. */
 const props = withDefaults(defineProps<{ modelValue: PdfSettings; part?: 'all' | 'main' | 'nonstandard' }>(), { part: 'all' })
 const emit = defineEmits<{ change: [patch: Partial<PdfSettings>] }>()
@@ -37,7 +37,7 @@ const trailingOptions = [
       </label>
       <p class="text-xs text-neutral-500 mt-1 ml-6">{{ t(option.hint) }}</p>
     </div>
-    <WorkReportDisplaySettings v-if="part !== 'nonstandard'" :model-value="modelValue.work_report_display_options"
+    <WorkReportDisplaySettings v-if="part !== 'nonstandard'" :model-value="modelValue.work_report_display_options" :definitions="modelValue.work_report_custom_fields"
       @update:model-value="emit('change', { work_report_display_options: $event })" />
     <h3 v-if="part !== 'main'" class="text-sm font-semibold text-neutral-700">{{ t('settings.pdf_specific_title') }}</h3>
     <div v-for="option in (part === 'main' ? [] : trailingOptions)" :key="option.key">

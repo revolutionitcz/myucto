@@ -96,17 +96,23 @@ final class SupplierBrandingSettings
      */
     public function persist(int $supplierId, array $body, callable $persist): bool
     {
-        if (!array_key_exists('work_report_display_options', $body)) return $persist();
+        if (!array_key_exists('work_report_display_options', $body) && !array_key_exists('work_report_custom_fields', $body)) return $persist();
 
         $pdo = $this->db->pdo();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare('SELECT work_report_display_options FROM supplier WHERE id = ? FOR UPDATE');
+            $stmt = $pdo->prepare('SELECT work_report_display_options, work_report_custom_fields FROM supplier WHERE id = ? FOR UPDATE');
             $stmt->execute([$supplierId]);
-            $current = $stmt->fetchColumn();
-            if ($current !== false && !self::sameValue('work_report_display_options', $body['work_report_display_options'], $current)) {
-                $this->workReports->pinIssuedDisplayOptions($supplierId, $current);
+            $current = $stmt->fetch(\PDO::FETCH_ASSOC);
+            $changedDefinitions = $current !== false && array_key_exists('work_report_custom_fields', $body)
+                && \MyInvoice\Service\WorkReport\WorkReportCustomFields::decode($body['work_report_custom_fields'])
+                    !== \MyInvoice\Service\WorkReport\WorkReportCustomFields::decode($current['work_report_custom_fields']);
+            $changedDisplay = $current !== false && array_key_exists('work_report_display_options', $body)
+                && !self::sameValue('work_report_display_options', $body['work_report_display_options'], $current['work_report_display_options']);
+            if ($changedDefinitions || $changedDisplay) {
+                $this->workReports->pinIssuedDisplayOptions($supplierId, $current['work_report_display_options']);
+                $this->workReports->pinIssuedCustomFields($supplierId, $current['work_report_custom_fields']);
             }
             $result = $persist();
             if ($ownsTransaction) $pdo->commit();

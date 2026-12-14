@@ -58777,6 +58777,7 @@ components:
     SupplierBrief:
       type: object
       properties:
+        work_report_custom_fields: { $ref: '#/components/schemas/WorkReportCustomFields' }
         stock_fifo_from: { type: [string, "null"], format: date, readOnly: true, description: Datum zahájení skladové analýzy FIFO v session endpointu /api/auth/me. }
         stock_fifo_accounting_from: { type: [string, "null"], format: date, readOnly: true, description: Datum přechodu na účetní ocenění FIFO v session endpointu /api/auth/me. }
         default_hourly_rate: { type: number, minimum: 0, readOnly: true, description: "Výchozí hodinová sazba firmy v přehledu firem session endpointu /api/auth/me." }
@@ -60679,9 +60680,29 @@ components:
         total_outlook_net: { type: number }
         unscheduled_draft_count: { type: integer }
 
+    WorkReportCustomFieldDefinition:
+      type: object
+      additionalProperties: false
+      description: Zapnutí určuje dostupnost v editoru. Viditelnost pro odběratele se povoluje samostatně v WorkReportDisplayOptions. Název zapnutého pole po trim musí mít 1–60 znaků.
+      properties:
+        enabled: { type: boolean, default: false }
+        label: { type: string, maxLength: 60 }
+
+    WorkReportCustomFields:
+      type: [object, "null"]
+      additionalProperties: false
+      description: Stabilní identifikátory vlastních polí práce; null znamená nic nezapnuto. Definice mění jen oprávnění settings.company.write, klientská role je čte a smí měnit viditelnost. U vystaveného výkazu effective_custom_fields používá historický snímek. Veřejný výstup vrací pouze viditelné definice a hodnoty.
+      properties:
+        custom_text_1: { $ref: '#/components/schemas/WorkReportCustomFieldDefinition' }
+        custom_text_2: { $ref: '#/components/schemas/WorkReportCustomFieldDefinition' }
+        custom_text_3: { $ref: '#/components/schemas/WorkReportCustomFieldDefinition' }
+
     WorkReportItem:
       type: object
       properties:
+        custom_text_1: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 1." }
+        custom_text_2: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 2." }
+        custom_text_3: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 3." }
         id: { type: integer }
         description: { type: string, example: "Analýza požadavků a tech-spec" }
         hours: { type: number, format: float, example: 8.5 }
@@ -60694,7 +60715,12 @@ components:
     WorkReportItemInput:
       type: object
       required: [description, hours, rate]
+      description: Vynechané vlastní pole drží uloženou hodnotu jednoznačně spárovaného řádku; null nebo prázdný text ji smaže. Párování podle id, bez id jen stejná pozice se shodným popisem. Neznámé id označuje nový řádek, opakovaný nárok na uložený řádek se nepáruje.
       properties:
+        id: { type: integer, description: "Volitelné id z GET, pouze pro párování. Po uložení použijte nová id z odpovědi." }
+        custom_text_1: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 1." }
+        custom_text_2: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 2." }
+        custom_text_3: { type: [string, "null"], maxLength: 255, description: "Hodnota stabilního vlastního pole výkazu 3." }
         description: { type: string }
         hours: { type: number, format: float, minimum: 0 }
         duration_minutes: { type: [integer, "null"], minimum: 1, maximum: 599999, description: "Volitelná přesná délka v celých minutách. Vynecháno/NULL zachová výpočet z `hours`." }
@@ -60707,6 +60733,9 @@ components:
       additionalProperties: false
       description: Zobrazení práce, nikoli oprávnění k finančním datům faktury. Popis je vždy viditelný; skrytí částky potlačí i součet práce. Materiál má vlastní tabulku.
       properties:
+        custom_text_1: { type: boolean, default: false, description: "Odběratel uvidí hodnotu jen při současném zapnutí pole v definici." }
+        custom_text_2: { type: boolean, default: false, description: "Odběratel uvidí hodnotu jen při současném zapnutí pole v definici." }
+        custom_text_3: { type: boolean, default: false, description: "Odběratel uvidí hodnotu jen při současném zapnutí pole v definici." }
         compact: { type: boolean, default: false }
         date: { type: boolean, default: true }
         hours: { type: boolean, default: true }
@@ -60716,6 +60745,7 @@ components:
     WorkReport:
       type: object
       properties:
+        effective_custom_fields: { $ref: '#/components/schemas/WorkReportCustomFields' }
         billing_template_id: { type: [integer, "null"], description: "Firemní šablona; výkaz uchovává vlastní kopii nastavení." }
         billing_snapshot:
           oneOf:
@@ -62134,6 +62164,7 @@ components:
         zápis `settings.invoice_defaults`; nemění existující doklady. Nezahrnuje to
         výchozí měnu, sazbu DPH, ceny s DPH ani zaokrouhlování.
       properties:
+        work_report_custom_fields: { $ref: '#/components/schemas/WorkReportCustomFields' }
         accounting_framework:
           type: string
           enum: [cz_500, cz_504]
@@ -62277,6 +62308,7 @@ components:
         `id, company_name, display_name, ic, dic, is_vat_payer, email,
         accounting_mode, country_iso`.
       properties:
+        work_report_custom_fields: { $ref: '#/components/schemas/WorkReportCustomFields' }
         accounting_profile_recommendation:
           type: object
           readOnly: true

@@ -356,6 +356,16 @@ přegenerují hned. U už vystavených faktur se řádek objeví až po přegene
 
 **Jak poznáte, že je hotovo:** Volby jsou uloženy a při dalším odeslání dokladu nebo zaplacení faktury se chovají podle nastavení.
 
+#### Vlastní pole výkazu práce
+
+**Vlastní pole výkazu práce** (ve výchozím stavu vypnuté):
+1. Na záložce **Fakturace** zapněte v bloku **Vlastní pole výkazu práce** až tři pole a vyplňte jejich názvy.
+2. Uložte. Pole se nabídnou v editoru výkazu.
+3. Chcete-li hodnotu ukázat odběrateli, povolte ji samostatně v **Zobrazení výkazu práce**.
+
+Nastavení je oddělené pro každou firmu. Vypnutí hodnoty nemaže. Přejmenování se
+projeví u konceptů, zatímco vystavené výkazy zachovají původní popisky.
+
 ## 95.9 Krok za krokem: Pohoda kódy
 
 Plánujete-li export do Pohody, vyplňte v detailu firmy kódy pro export: **Účet (kód)** (například `KB`),

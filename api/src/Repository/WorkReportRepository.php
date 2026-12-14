@@ -7,6 +7,7 @@ namespace MyInvoice\Repository;
 use MyInvoice\Infrastructure\Database\Connection;
 use MyInvoice\Service\Invoice\TimeBilling;
 use MyInvoice\Service\WorkReport\WorkReportDisplayOptions;
+use MyInvoice\Service\WorkReport\WorkReportCustomFields;
 use MyInvoice\Service\WorkReport\WorkReportBilling;
 use PDO;
 
@@ -17,7 +18,7 @@ final class WorkReportRepository
     public function findByInvoice(int $invoiceId, int $supplierId): ?array
     {
         $pdo = $this->db->pdo();
-        $stmt = $pdo->prepare('SELECT wr.*, s.work_report_display_options AS display_defaults,
+        $stmt = $pdo->prepare('SELECT wr.*, s.work_report_display_options AS display_defaults, s.work_report_custom_fields AS custom_fields_defaults,
                     i.status AS billing_invoice_status, cur.code AS billing_currency, i.prices_include_vat AS billing_gross,
                     i.reverse_charge AS billing_reverse_charge, p.name AS billing_project_name,
                     COALESCE(wr.vat_rate_id, s.default_vat_rate_id) AS billing_vat_rate_id,
@@ -82,7 +83,7 @@ final class WorkReportRepository
         $pdo = $this->db->pdo();
         $place = implode(',', array_fill(0, count($invoiceIds), '?'));
 
-        $stmt = $pdo->prepare("SELECT wr.*, s.work_report_display_options AS display_defaults,
+        $stmt = $pdo->prepare("SELECT wr.*, s.work_report_display_options AS display_defaults, s.work_report_custom_fields AS custom_fields_defaults,
                     i.status AS billing_invoice_status, cur.code AS billing_currency, i.prices_include_vat AS billing_gross,
                     i.reverse_charge AS billing_reverse_charge, p.name AS billing_project_name,
                     COALESCE(wr.vat_rate_id, s.default_vat_rate_id) AS billing_vat_rate_id,
@@ -138,7 +139,7 @@ final class WorkReportRepository
         $wp = implode(',', array_fill(0, count($wrIds), '?'));
         $itemsBy = [];
         $istmt = $pdo->prepare(
-            "SELECT id, work_report_id, description, work_date, hours, duration_minutes, rate, total_amount, order_index
+            "SELECT id, work_report_id, description, work_date, hours, duration_minutes, rate, total_amount, order_index, custom_text_1, custom_text_2, custom_text_3
                FROM work_report_items
               WHERE work_report_id IN ($wp)
            ORDER BY work_report_id, order_index, id"
@@ -321,7 +322,7 @@ final class WorkReportRepository
     {
         $pdo = $this->db->pdo();
         $stmt = $pdo->prepare(
-            'SELECT id, description, work_date, hours, duration_minutes, rate, total_amount, order_index
+            'SELECT id, description, work_date, hours, duration_minutes, rate, total_amount, order_index, custom_text_1, custom_text_2, custom_text_3
                FROM work_report_items
               WHERE work_report_id = ?
            ORDER BY order_index, id'
@@ -419,8 +420,8 @@ final class WorkReportRepository
         // Nahradit items
         $pdo->prepare('DELETE FROM work_report_items WHERE work_report_id = ?')->execute([$id]);
         $insert = $pdo->prepare(
-            'INSERT INTO work_report_items (work_report_id, description, work_date, hours, duration_minutes, rate, total_amount, order_index)
-             VALUES (?,?,?,?,?,?,?,?)'
+            'INSERT INTO work_report_items (work_report_id, description, work_date, hours, duration_minutes, rate, total_amount, order_index, custom_text_1, custom_text_2, custom_text_3)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?)'
         );
         foreach ($items as $idx => $it) {
             $hours = (float) ($it['hours'] ?? 0);
@@ -435,6 +436,9 @@ final class WorkReportRepository
                 $rate,
                 TimeBilling::workAmount($it),
                 (int) ($it['order_index'] ?? $idx),
+                $it['custom_text_1'] ?? null,
+                $it['custom_text_2'] ?? null,
+                $it['custom_text_3'] ?? null,
             ]);
         }
 
@@ -523,7 +527,10 @@ final class WorkReportRepository
     {
         $report['display_options'] = WorkReportDisplayOptions::decode($report['display_options'] ?? null);
         $report['effective_display_options'] = WorkReportDisplayOptions::resolve($report['display_defaults'] ?? null, $report['display_options']);
-        unset($report['display_defaults']);
+        $definitions = $report['billing_invoice_status'] !== 'draft' && ($report['custom_fields'] ?? null) !== null
+            ? $report['custom_fields'] : ($report['custom_fields_defaults'] ?? null);
+        $report['effective_custom_fields'] = WorkReportCustomFields::decode($definitions);
+        unset($report['display_defaults'], $report['custom_fields_defaults'], $report['custom_fields']);
         return $report;
     }
 
@@ -548,13 +555,26 @@ final class WorkReportRepository
     {
         $stmt = $this->db->pdo()->prepare(
             "UPDATE work_reports wr JOIN invoices i ON i.id = wr.invoice_id
-                SET wr.display_options = ?
-              WHERE i.supplier_id = ? AND i.status <> 'draft' AND wr.display_options IS NULL"
+                SET wr.display_options = JSON_MERGE_PATCH(?, COALESCE(wr.display_options, '{}'))
+              WHERE i.supplier_id = ? AND i.status <> 'draft'
+                AND (wr.display_options IS NULL
+                    OR JSON_EXTRACT(wr.display_options, '$.custom_text_1') IS NULL
+                    OR JSON_EXTRACT(wr.display_options, '$.custom_text_2') IS NULL
+                    OR JSON_EXTRACT(wr.display_options, '$.custom_text_3') IS NULL)"
         );
         $stmt->execute([
             json_encode(WorkReportDisplayOptions::resolve($currentDefaults), JSON_THROW_ON_ERROR),
             $supplierId,
         ]);
+        return $stmt->rowCount();
+    }
+
+    /** Prázdný objekt je také snímek: při prvním zapnutí chrání starší vystavené výkazy. */
+    public function pinIssuedCustomFields(int $supplierId, mixed $currentDefinitions): int
+    {
+        $stmt = $this->db->pdo()->prepare("UPDATE work_reports wr JOIN invoices i ON i.id = wr.invoice_id
+            SET wr.custom_fields = ? WHERE i.supplier_id = ? AND i.status <> 'draft' AND wr.custom_fields IS NULL");
+        $stmt->execute([json_encode((object) (WorkReportCustomFields::decode($currentDefinitions) ?? []), JSON_THROW_ON_ERROR), $supplierId]);
         return $stmt->rowCount();
     }
 

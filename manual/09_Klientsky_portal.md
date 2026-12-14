@@ -386,6 +386,13 @@ Párování vytvoří úhradu faktury, zrušení párování ji odstraní. Klien
 
 Výpis lze nahrát jen k již založenému účtu vlastní firmy. Klient může s oprávněním ignorování odložit nespárovanou platbu s poznámkou a vrátit ruční ignorování. Obnova systémově potlačených pohybů, ruční účtování, správa bankovních účtů, napojení a pravidel i mazání výpisů zůstávají interním pracovníkům. Podrobný postup popisuje [Banka](29_Banka.md).
 
+
+#### Vlastní pole výkazu práce
+
+Klientská role vyplňuje vlastní pole, která firma zapnula. S delegovaným právem
+Branding může povolit jejich zobrazení odběrateli; definice a názvy mění správce.
+Vypnutá uložená hodnota je dostupná v detailu, ale ne v editoru ani na veřejném výstupu.
+
 ## 9.12 Související kapitoly
 
 - [Faktury](14_Faktury.md) a [Přijaté faktury](23_Prijate_faktury.md) - doklady, které klient zakládá

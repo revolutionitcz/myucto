@@ -942,6 +942,12 @@ Praktické doporučení: role **accountant** je dobrá pro externí účetní (v
 nemůže upravit uživatele ani konfiguraci). Roli **readonly** dejte auditorovi nebo klientovi (vidí a exportuje totéž co
 účetní, včetně DPH podkladů, ale nemůže nic změnit).
 
+#### Oprávnění vlastních polí výkazu
+
+Definice vlastních polí (zapnutí a název) mění jen interní uživatel s právem
+zápisu nastavení firmy. Klient s oprávněním **Branding firmy** smí měnit viditelnost
+již zapnutých polí pro odběratele. Hodnoty vyplňují stejné role, které smějí upravit výkaz.
+
 ### 96.16.5 E-mailové šablony: seznam a placeholdery
 
 Šablony lze spravovat v češtině (`cs`) a angličtině (`en`); každá jazyková varianta se upravuje samostatně. Ve firemním editoru jsou dostupné tyto typy:

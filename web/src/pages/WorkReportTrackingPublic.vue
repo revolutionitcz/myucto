@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkReportCustomFieldsValues from '@/components/invoices/WorkReportCustomFieldsValues.vue'
 import BillingRecap from '@/components/work-reports/BillingRecap.vue'
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
@@ -304,7 +305,7 @@ async function verify() {
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
                   <tr v-for="(it, idx) in rep.items" :key="idx">
-                    <td class="px-4 py-2 whitespace-pre-wrap break-words text-neutral-800">{{ it.description }}</td>
+                    <td class="px-4 py-2 whitespace-pre-wrap break-words text-neutral-800">{{ it.description }}<WorkReportCustomFieldsValues :item="it" :definitions="rep.effective_custom_fields" :options="rep.effective_display_options" recipient /></td>
                     <td v-if="rep.effective_display_options?.date !== false && reportHasDates(rep.items)" class="px-3 py-2 whitespace-nowrap text-neutral-600">{{ fmtDate(it.work_date) }}</td>
                     <td v-if="rep.effective_display_options?.hours !== false" class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ it.duration_minutes != null ? formatDuration(it.duration_minutes) : fmtHours(it.hours) }}</td>
                     <td v-if="!rep.billing_enabled && rep.effective_display_options?.rate !== false" class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ fmtMoney(it.rate, rep.currency, 6) }}</td>

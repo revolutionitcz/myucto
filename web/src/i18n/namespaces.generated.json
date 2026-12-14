@@ -203,6 +203,7 @@
     "validation",
     "vat_classifications",
     "vendor",
+    "workReportCustomFields",
     "workReportDisplay",
     "workReportTracking",
     "work_report_billing"
@@ -248,10 +249,12 @@
       "errors"
     ],
     "approval": [
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
     "work-report-tracking": [
+      "workReportCustomFields",
       "workReportTracking",
       "work_report_billing"
     ],
@@ -271,6 +274,7 @@
       "errors",
       "taxReturn",
       "time_billing",
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
@@ -300,6 +304,7 @@
       "settings",
       "stock",
       "users",
+      "workReportCustomFields",
       "workReportDisplay"
     ],
     "clients": [
@@ -367,6 +372,7 @@
       "payment_method",
       "project",
       "time_billing",
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
@@ -408,6 +414,7 @@
       "settings",
       "stock",
       "time_billing",
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
@@ -437,6 +444,7 @@
       "smtp_logs",
       "stock",
       "time_billing",
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
@@ -460,6 +468,7 @@
       "settings",
       "stock",
       "time_billing",
+      "workReportCustomFields",
       "workReportDisplay",
       "work_report_billing"
     ],
@@ -1337,6 +1346,7 @@
       "settings",
       "stock",
       "users",
+      "workReportCustomFields",
       "workReportDisplay"
     ],
     "accounting-activation": [
@@ -1345,6 +1355,7 @@
     "admin-branding": [
       "settings",
       "stock",
+      "workReportCustomFields",
       "workReportDisplay"
     ],
     "admin-suppliers": [

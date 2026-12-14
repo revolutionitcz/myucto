@@ -635,8 +635,14 @@ function checkCashRegister(paymentMethod, cashRegisterId) {
 export const draftResult = (invoiceId, summary, saved) => ({ invoice_id: invoiceId, ...summary, invoice: saved });
 
 /** Název výkazu podle období dokladu — stejný tvar, jaký nabízí aplikace. */
+export const WORK_REPORT_ITEM_FIELDS = ['id', 'description', 'work_date', 'hours', 'duration_minutes', 'rate', 'custom_text_1', 'custom_text_2', 'custom_text_3'];
+
 function workReportLine(item) {
   return {
+    ...(item.id == null ? {} : { id: Number(item.id) }),
+    custom_text_1: item.custom_text_1 ?? null,
+    custom_text_2: item.custom_text_2 ?? null,
+    custom_text_3: item.custom_text_3 ?? null,
     description: item.description,
     work_date: item.work_date ?? null,
     hours: Number(item.hours),
@@ -2381,6 +2387,9 @@ export const TOOLS = [
       + 'Funguje jen na konceptu — u vystaveného dokladu vrátí server chybu.',
     inputSchema: schema({
       description: str('Co se dělalo, např. „Vývoj MCP serveru".'),
+      custom_text_1: str('Hodnota vlastního pole výkazu 1; název zjistíte v get_work_report / nastavení firmy.', { maxLength: 255 }),
+      custom_text_2: str('Hodnota vlastního pole výkazu 2; název zjistíte v get_work_report / nastavení firmy.', { maxLength: 255 }),
+      custom_text_3: str('Hodnota vlastního pole výkazu 3; název zjistíte v get_work_report / nastavení firmy.', { maxLength: 255 }),
       hours: num('Počet hodin. Musí být větší než 0.', { exclusiveMinimum: 0 }),
       invoice_id: int('ID konceptu faktury. Když chybí, dohledá se podle `project` / `client`.'),
       project: str('Název zakázky — alternativa k `invoice_id`.'),
@@ -2428,6 +2437,10 @@ export const TOOLS = [
         work_date: a.work_date ?? null,
         hours,
         rate,
+        custom_text_1: a.custom_text_1 ?? null,
+        custom_text_2: a.custom_text_2 ?? null,
+        custom_text_3: a.custom_text_3 ?? null,
+
       });
 
       const saved = await c.put(`/invoices/${seg(invoiceId)}/work-report`, {

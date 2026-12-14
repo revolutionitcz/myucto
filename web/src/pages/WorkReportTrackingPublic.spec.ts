@@ -29,3 +29,27 @@ describe('Veřejný přehled cenového ujednání', () => {
     wrapper.unmount()
   })
 })
+
+
+describe('Veřejné sledování: vlastní pole', () => {
+  it.each([
+    [true, true, true], [true, false, false], [false, true, false],
+  ])('zapnutí %s a viditelnost %s omezí hodnoty i popisky', async (enabled, visible, shown) => {
+    const sentinel = '<img src=x onerror=alert(1)> {{7*7}}'
+    mocks.get.mockResolvedValue({ requires_auth: false, preview: {
+      language: 'cs', reports: [{ invoice_id: 1, date: '2096-03-01', currency: 'CZK', title: 'Syntetický výkaz',
+        total_hours: 1, total_amount: 1000, material_total: 0, materials: [],
+        effective_display_options: { hours: true, rate: true, amount: true, custom_text_1: visible },
+        effective_custom_fields: { custom_text_1: { enabled, label: sentinel } },
+        items: [{ description: 'Syntetická práce', hours: 1, work_date: null, rate: 1000, total_amount: 1000, custom_text_1: sentinel }],
+      }], total_hours: 1, totals_by_currency: [],
+    } })
+    const wrapper = mount(WorkReportTrackingPublic, { global: { plugins: [createI18n({ legacy: false, locale: 'cs', messages: {}, missingWarn: false, fallbackWarn: false })] } })
+    await flushPromises()
+    expect(wrapper.find('[data-test="work-report-custom-values"]').exists()).toBe(shown)
+    expect(wrapper.text().includes(sentinel)).toBe(shown)
+    expect(wrapper.find('img[src="x"]').exists()).toBe(false)
+    if (shown) expect(wrapper.html()).toContain('&lt;img')
+    wrapper.unmount()
+  })
+})

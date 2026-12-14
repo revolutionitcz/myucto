@@ -121,3 +121,25 @@ describe('Veřejné schvalování výkazu', () => {
     wrapper.unmount()
   })
 })
+
+
+describe('Veřejné schvalování: vlastní pole', () => {
+  it.each([
+    [true, true, true], [true, false, false], [false, true, false],
+  ])('zapnutí %s a viditelnost %s omezí hodnoty i popisky', async (enabled, visible, shown) => {
+    const data = payload('cs')
+    const sentinel = '<img src=x onerror=alert(1)> {{7*7}}'
+    mocks.get.mockResolvedValue({ ...data, work_report: { ...data.work_report,
+      effective_custom_fields: { custom_text_1: { enabled, label: sentinel } },
+      effective_display_options: { ...data.work_report.effective_display_options, custom_text_1: visible },
+      items: [{ ...data.work_report.items[0], custom_text_1: sentinel }],
+    } })
+    const wrapper = mount(ApprovalPublic, { global: { plugins: [createI18n({ legacy: false, locale: 'cs', messages: {} })] } })
+    await flushPromises()
+    expect(wrapper.find('[data-test="work-report-custom-values"]').exists()).toBe(shown)
+    expect(wrapper.text().includes(sentinel)).toBe(shown)
+    expect(wrapper.find('img[src="x"]').exists()).toBe(false)
+    if (shown) expect(wrapper.html()).toContain('&lt;img')
+    wrapper.unmount()
+  })
+})

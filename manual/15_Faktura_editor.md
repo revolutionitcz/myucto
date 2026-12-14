@@ -1369,6 +1369,24 @@ změnit, nastavte výjimku přímo ve výkazu. Zaškrtnutí dědění ve výkazu
 **Smazání výkazu.** V editoru klikněte na ikonu odpojit (řetěz). Položka faktury zůstane, ale
 ztratí detailní rozpis.
 
+#### Vlastní pole výkazu
+
+Správce může na záložce **Fakturace** v **Firma → Nastavení** zapnout až tři vlastní
+textová pole a pojmenovat je (nejvýše 60 znaků). Zapnutí určuje, co se vyplňuje
+v editoru. Pod popisem každé práce se objeví jen zapnutá pole, každé do 255 znaků.
+Materiál se nemění.
+
+Viditelnost pro odběratele povolte zvlášť ve **Zobrazení výkazu práce** volbou
+**Zobrazit odběrateli: název pole**. Standardně je vypnutá. Veřejná schvalovací stránka,
+sledování, PDF i e-mail ukazují jen zapnutá a současně viditelná pole jako
+„Popisek: hodnota“ pod popisem práce, bez nových sloupců.
+
+Vypnutí pole jeho hodnoty nesmaže: editor ho skryje, detail jej označí jako vypnuté.
+Po opětovném zapnutí se hodnota znovu ukáže. Přejmenování a vypnutí změní koncepty;
+výkazy vystavených faktur si ponechají snímek původních definic a viditelnosti.
+Klientská role může hodnoty vyplnit a s oprávněním Branding měnit viditelnost,
+nikoli zapínat nebo pojmenovávat pole. Vlastní pole nemění ceny ani otisk účtování.
+
 ### 15.9.7 Schvalování výkazu zákazníkem
 
 Pokud má zakázka zapnuté **Vyžaduje schválení výkazu práce zákazníkem** (viz

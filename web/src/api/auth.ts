@@ -76,6 +76,7 @@ export interface SupplierBrief {
   dashboard_work_reports?: boolean
   /** Interní štítky na fakturách a šablonách pravidelné fakturace (migrace 2349), výchozí vypnuto. */
   tags_enabled?: boolean
+  work_report_custom_fields?: import('./invoices').WorkReportCustomFields | null
   /** Rozpis slevy z ceníkové ceny na PDF (migrace 2035); editor podle ní ukáže u řádku pole „Sleva %". */
   work_report_display_options?: import('./invoices').WorkReportDisplayOptions
   invoice_pdf_show_line_discount?: boolean

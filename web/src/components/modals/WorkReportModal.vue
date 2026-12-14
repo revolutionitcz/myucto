@@ -34,6 +34,7 @@ import { useSupplierStore } from '@/stores/supplier'
 import { billingSaveNeedsConfirmation } from '@/components/work-reports/billingSaveConfirmation'
 import ReportBillingEditor from '@/components/work-reports/ReportBillingEditor.vue'
 import { workReportBillingApi, type WorkReportBillingSnapshot, type WorkReportBillingPreview } from '@/api/workReportBilling'
+import WorkReportCustomFieldsInputs from '@/components/invoices/WorkReportCustomFieldsInputs.vue'
 import WorkReportDisplaySettings from '@/components/invoices/WorkReportDisplaySettings.vue'
 import type { WorkReportDisplayOptions } from '@/api/invoices'
 import Modal from '@/components/ui/Modal.vue'
@@ -329,7 +330,7 @@ async function save() {
       }
     } else {
       // 1. Uložit výkaz práce (title + sazba + řádky; i prázdné řádky → drží sazbu/title).
-      await invoicesApi.saveWorkReport(props.invoiceId, {
+      const savedReport = await invoicesApi.saveWorkReport(props.invoiceId, {
         project_id: projectId.value,
         billing_template_id: billingTemplateId.value,
         billing_snapshot: billingSnapshot.value,
@@ -338,6 +339,10 @@ async function save() {
         title: wrTitle.value.trim() || t('invoice.work_report'),
         vat_rate_id: workVatRateId.value,
         items: workItemsValid.value.map((it, idx) => ({
+          id: it.id,
+          custom_text_1: it.custom_text_1 ?? null,
+          custom_text_2: it.custom_text_2 ?? null,
+          custom_text_3: it.custom_text_3 ?? null,
           description: it.description,
           work_date: it.work_date || null,
           hours: Number(it.hours),
@@ -346,6 +351,8 @@ async function save() {
           order_index: idx,
         })),
       })
+
+      wrItems.value = savedReport.items.map(item => ({ ...item }))
 
       // 2. Uložit výkaz materiálu.
       await invoicesApi.saveWorkReportMaterials(props.invoiceId, {
@@ -491,6 +498,7 @@ onMounted(() => {
                   <td class="px-3 py-1.5">
                     <input v-model="it.description" type="text" maxlength="500" data-row-input="wr-modal"
                            class="w-full h-9 px-2 border border-neutral-300 rounded text-sm" />
+                  <WorkReportCustomFieldsInputs v-model="wrItems[i]" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
                   </td>
                   <td class="px-3 py-1.5">
                     <DateInput v-model="it.work_date"
@@ -544,6 +552,7 @@ onMounted(() => {
                   <input v-model="it.description" type="text" maxlength="500" data-row-input="wr-modal"
                          :placeholder="t('invoice.wr_description')"
                          class="flex-1 min-w-0 h-9 px-2 border border-neutral-300 rounded text-sm" />
+                  <WorkReportCustomFieldsInputs v-model="wrItems[i]" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
                   <div class="flex items-center gap-1 shrink-0 pt-0.5 text-neutral-400">
                     <button type="button" @click="moveItem(i, -1)" :disabled="i === 0"
                             class="cursor-pointer w-7 h-7 rounded border border-neutral-200 hover:text-neutral-700 disabled:opacity-30">▲</button>
@@ -755,7 +764,7 @@ onMounted(() => {
         </section>
 
         <WorkReportDisplaySettings v-model="displayOptions" inheritable
-          :defaults="supplierStore.currentSupplier?.work_report_display_options" />
+          :defaults="supplierStore.currentSupplier?.work_report_display_options" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
 
         <div v-if="error" class="rounded-md bg-danger-50 border border-danger-500/40 px-3 py-2 text-sm text-danger-500">
           {{ error }}

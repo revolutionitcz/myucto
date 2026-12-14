@@ -7,7 +7,7 @@ namespace MyInvoice\Service\WorkReport;
 /** Sdílená pravidla zobrazení práce v PDF, veřejném náhledu a schvalování. */
 final class WorkReportDisplayOptions
 {
-    public const DEFAULTS = ['compact' => false, 'date' => true, 'hours' => true, 'rate' => true, 'amount' => true];
+    public const DEFAULTS = ['compact' => false, 'date' => true, 'hours' => true, 'rate' => true, 'amount' => true, 'custom_text_1' => false, 'custom_text_2' => false, 'custom_text_3' => false];
 
     /** Vstup z API: null ruší výjimku, neznámé klíče a nelogické hodnoty odmítáme. */
     public static function validate(mixed $value): ?array
@@ -76,6 +76,6 @@ final class WorkReportDisplayOptions
         unset($item);
         if (!$options['hours']) $report['total_hours'] = null;
         if (!$options['amount']) $report['total_amount'] = null;
-        return $report;
+        return WorkReportCustomFields::forRecipient($report);
     }
 }

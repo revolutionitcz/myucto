@@ -737,6 +737,14 @@ Podrobnosti v [§ 105.8.8.4](#105884-prijate-faktury).
 - „Uprav Prazdroji telefon na +420 123 456 789.“
 - „Přenačti údaje ACME z ARES, přestěhovali se.“
 
+#### Vlastní pole výkazu přes MCP
+
+`add_work_report_entry` přijímá volitelné texty `custom_text_1..3` do 255 znaků.
+Názvy zjistíte z `get_work_report` (`effective_custom_fields`) nebo nastavení firmy.
+Nástroje pro přidání i odebrání práce zachovávají ID a vlastní hodnoty ostatních
+řádků. Definice a viditelnost nastavte v aplikaci; vypnuté pole API uloží,
+odběratel ho ale neuvidí.
+
 **Výkazy práce a materiálu**
 
 - „Přidej mi do výkazu práce pro AVYX 3 hodiny práce na MCP serveru.“

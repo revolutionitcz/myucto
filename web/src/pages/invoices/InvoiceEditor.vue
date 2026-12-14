@@ -10,6 +10,7 @@ import { billingSaveNeedsConfirmation } from '@/components/work-reports/billingS
 import BillingRecap from '@/components/work-reports/BillingRecap.vue'
 import ReportBillingEditor from '@/components/work-reports/ReportBillingEditor.vue'
 import { workReportBillingApi, type WorkReportBillingSnapshot, type WorkReportBillingPreview } from '@/api/workReportBilling'
+import WorkReportCustomFieldsInputs from '@/components/invoices/WorkReportCustomFieldsInputs.vue'
 import WorkReportDisplaySettings from '@/components/invoices/WorkReportDisplaySettings.vue'
 import type { WorkReportDisplayOptions } from '@/api/invoices'
 import { useWindowTitle } from '@/composables/useWindowTitle'
@@ -3450,7 +3451,7 @@ async function saveDocument(payload: InvoicePayload): Promise<void> {
     // (jen řádky s vyplněným popisem; prázdné řádky tiše ignorujeme — viz wrItemsValid)
     if (wrOpen.value && (wrItemsValid.value.length > 0 || wrBillingSnapshot.value || wrBillingReportId.value != null)) {
       try {
-        await invoicesApi.saveWorkReport(saved.id, {
+        const savedReport = await invoicesApi.saveWorkReport(saved.id, {
           project_id: saved.project_id,
           title: wrTitle.value,
           billing_template_id: wrBillingTemplateId.value,
@@ -3459,6 +3460,10 @@ async function saveDocument(payload: InvoicePayload): Promise<void> {
           display_options: wrDisplayOptions.value,
           vat_rate_id: wrVatRateId.value,
           items: wrItemsValid.value.map((it, i) => ({
+            id: it.id,
+            custom_text_1: it.custom_text_1 ?? null,
+            custom_text_2: it.custom_text_2 ?? null,
+            custom_text_3: it.custom_text_3 ?? null,
             description: it.description,
             work_date: it.work_date || null,
             hours: workHours(it),
@@ -3467,6 +3472,7 @@ async function saveDocument(payload: InvoicePayload): Promise<void> {
             order_index: i,
           })),
         }, isForce.value)
+        wrItems.value = savedReport.items.map(item => ({ ...item }))
       } catch (e: any) {
         // Faktura je uložená, výkaz ne — nepokračuj v redirectu, ať uživatel nepřijde o data ve formuláři
         error.value = apiErrorMessage(e, t('invoice.wr_save_failed'))
@@ -5087,7 +5093,8 @@ const tipDismissed = ref(false)
                           class="block w-5 h-4 hover:text-neutral-700 disabled:opacity-30">▼</button>
                 </td>
                 <td class="px-2 py-1.5">
-                  <input v-model="it.description" type="text" data-row-input="inv-wr" class="w-full h-9 px-2 border border-neutral-300 rounded text-sm" />
+                  <input v-model="it.description" type="text" maxlength="500" data-row-input="inv-wr" class="w-full h-9 px-2 border border-neutral-300 rounded text-sm" />
+                  <WorkReportCustomFieldsInputs v-model="wrItems[i]" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
                 </td>
                 <td class="px-2 py-1.5">
                   <DateInput v-model="it.work_date" class="w-full h-9 px-2 border border-neutral-300 rounded text-sm font-mono" />
@@ -5152,7 +5159,8 @@ const tipDismissed = ref(false)
               </div>
               <div>
                 <label class="block text-xs font-medium text-neutral-600 mb-1">{{ t('invoice.wr_description') }}</label>
-                <input v-model="it.description" type="text" data-row-input="inv-wr" class="w-full h-10 px-3 border border-neutral-300 rounded text-sm bg-surface" />
+                <input v-model="it.description" type="text" maxlength="500" data-row-input="inv-wr" class="w-full h-10 px-3 border border-neutral-300 rounded text-sm bg-surface" />
+                  <WorkReportCustomFieldsInputs v-model="wrItems[i]" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -5190,7 +5198,7 @@ const tipDismissed = ref(false)
 
           <!-- Nejdřív data výkazu, nastavení jeho zobrazení až pod nimi (stejně jako v dialogu Výkaz). -->
           <WorkReportDisplaySettings v-model="wrDisplayOptions" inheritable
-            :defaults="supplierStore.currentSupplier?.work_report_display_options" />
+            :defaults="supplierStore.currentSupplier?.work_report_display_options" :definitions="supplierStore.currentSupplier?.work_report_custom_fields" />
 
           <p v-if="!wrBillingSnapshot" class="text-xs text-neutral-500">
             {{ t('invoice.wr_hint', { title: wrTitle, hours: wrTotalHours.toFixed(2), rate: wrItems[0]?.rate || 0, currency: form.currency }) }}

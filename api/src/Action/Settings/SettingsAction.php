@@ -614,6 +614,10 @@ final class SettingsAction
 
         try {
             $body = SupplierBrandingSettings::validate($body, blankColorUsesDefault: true);
+            if (array_key_exists('work_report_custom_fields', $body)) {
+                $body['work_report_custom_fields'] = \MyInvoice\Service\WorkReport\WorkReportCustomFields::encode(
+                    \MyInvoice\Service\WorkReport\WorkReportCustomFields::validate($body['work_report_custom_fields']));
+            }
             $body = SupplierInvoiceDefaults::validate($body);
         } catch (\InvalidArgumentException $e) {
             return Json::error($response, 'validation_failed', $e->getMessage(), 400);
@@ -780,7 +784,7 @@ final class SettingsAction
             // Ceníková cena a sleva u položky na PDF faktury (migrace 2035), výchozí vypnuto.
             'invoice_pdf_show_line_discount',
             // Kompaktní řádky položek na PDF faktury (migrace 2199), výchozí vypnuto.
-            'invoice_pdf_compact_items', 'work_report_display_options',
+            'invoice_pdf_compact_items', 'work_report_display_options', 'work_report_custom_fields',
             // Kompaktní hlavička PDF faktury (migrace 2366), výchozí vypnuto.
             'invoice_pdf_compact_header',
             // Výkazy práce na úvodní stránce (migrace 2312), výchozí zapnuto.
@@ -1441,7 +1445,7 @@ final class SettingsAction
             // Branding (barva/toggle) se v PDF renderuje živě → po změně invaliduj cached
             // draft PDF dodavatele, ať se přegenerují s novou barvou (mtime cache je sama
             // od sebe neobnoví). Vystavené regenerují přes ?regenerate=1.
-            if (array_intersect(SupplierBrandingSettings::FIELDS, array_keys($body)) !== []) {
+            if (array_intersect([...SupplierBrandingSettings::FIELDS, 'work_report_custom_fields'], array_keys($body)) !== []) {
                 $this->pdf->invalidateDraftsBySupplier($id);
             }
             // Epic F1: zapnutí podvojného účetnictví → naseeduj směrnou osnovu (idempotentní,
@@ -1744,6 +1748,7 @@ final class SettingsAction
         $row['client_ai_extraction_monthly_limit'] = (int) ($row['client_ai_extraction_monthly_limit'] ?? 100);
         $row['ai_eu_residency_required'] = (bool) ($row['ai_eu_residency_required'] ?? false);
         $row = SupplierBrandingSettings::normalizeResponse($row);
+        $row['work_report_custom_fields'] = \MyInvoice\Service\WorkReport\WorkReportCustomFields::decode($row['work_report_custom_fields'] ?? null);
         $row['default_branding_profile_id'] = $row['default_branding_profile_id'] !== null
             ? (int) $row['default_branding_profile_id']
             : null;

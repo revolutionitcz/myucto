@@ -1339,7 +1339,8 @@
         "2433_bank_connection_sync_notice.sql",
         "2434_stock_receipt_import.sql",
         "2435_invoice_rounding_whole_czk_advance.sql",
-        "2436_email_profile_invoice_sender.sql"
+        "2436_email_profile_invoice_sender.sql",
+        "2437_work_report_custom_fields.sql"
     ],
     "tables": {
         "abra_flexi_connections": {
@@ -29773,6 +29774,7 @@
                 "updated_at": "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE CURRENT_TIMESTAMP()",
                 "vat_period": "enum('monthly','quarterly') NULL DEFAULT NULL",
                 "web": "varchar(190) NULL DEFAULT NULL",
+                "work_report_custom_fields": "longtext NULL DEFAULT NULL COLLATE utf8mb4_bin",
                 "work_report_display_options": "longtext NULL DEFAULT NULL COLLATE utf8mb4_bin",
                 "workplace_code": "varchar(8) NULL DEFAULT NULL",
                 "zip": "varchar(10) NOT NULL"
@@ -29797,6 +29799,7 @@
                 "chk_supplier_tax_accounting_decree": "`tax_accounting_decree` in ('500','501','502','503','504','325','410')",
                 "chk_supplier_tax_entity_status": "`tax_entity_status` in ('normal','liquidation','insolvency','transformation')",
                 "self_copy": "json_valid(`self_copy`)",
+                "work_report_custom_fields": "json_valid(`work_report_custom_fields`)",
                 "work_report_display_options": "json_valid(`work_report_display_options`)"
             }
         },
@@ -32745,6 +32748,9 @@
             "engine": "InnoDB",
             "collation": "utf8mb4_unicode_ci",
             "columns": {
+                "custom_text_1": "varchar(255) NULL DEFAULT NULL",
+                "custom_text_2": "varchar(255) NULL DEFAULT NULL",
+                "custom_text_3": "varchar(255) NULL DEFAULT NULL",
                 "description": "text NOT NULL",
                 "duration_minutes": "int(11) NULL DEFAULT NULL",
                 "hours": "decimal(6,2) NOT NULL",
@@ -32870,6 +32876,7 @@
                 "billing_template_id": "int(10) unsigned NULL DEFAULT NULL",
                 "billing_transferred_fingerprint": "char(64) NULL DEFAULT NULL",
                 "created_at": "timestamp NOT NULL DEFAULT current_timestamp()",
+                "custom_fields": "longtext NULL DEFAULT NULL COLLATE utf8mb4_bin",
                 "display_options": "longtext NULL DEFAULT NULL COLLATE utf8mb4_bin",
                 "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
                 "invoice_id": "bigint(20) unsigned NOT NULL",
@@ -32898,6 +32905,7 @@
             },
             "checks": {
                 "billing_snapshot": "json_valid(`billing_snapshot`)",
+                "custom_fields": "json_valid(`custom_fields`)",
                 "display_options": "json_valid(`display_options`)"
             }
         }

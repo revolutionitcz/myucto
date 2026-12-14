@@ -50,7 +50,8 @@ final class ApprovalEmailVarsBuilder
 
         return [
             'invoice'       => $invoice,
-            'work_report'   => $this->workReports->findByInvoice((int) $invoice['id'], (int) ($invoice['supplier_id'] ?? 0)),
+            'work_report'   => ($report = $this->workReports->findByInvoice((int) $invoice['id'], (int) ($invoice['supplier_id'] ?? 0))) === null
+                ? null : \MyInvoice\Service\WorkReport\WorkReportCustomFields::forRecipient($report),
             'approval_url'  => $approvalUrl,
             'is_test'       => $isTest,
             'is_reminder'   => $isReminder,

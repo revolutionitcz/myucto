@@ -306,7 +306,7 @@ test('zápočet dobropisu: započtení bez potvrzení, zrušení s potvrzením',
 });
 
 test('přidání a odebrání práce zachovává přesnou délku stávajících řádků výkazu', async () => {
-  const retained = { description: 'Práce', hours: 0.02, duration_minutes: 1, rate: 1500, work_date: '2026-02-01' };
+  const retained = { id: 21, custom_text_1: 'Úkol 42', custom_text_2: 'Vypnuté pole', custom_text_3: null, description: 'Práce', hours: 0.02, duration_minutes: 1, rate: 1500, work_date: '2026-02-01' };
   const report = { title: 'Syntetický výkaz', items: [retained, { description: 'Další práce', hours: 1, rate: 1500 }] };
   const responses = {
     'GET /invoices/42': { id: 42, status: 'draft' },
@@ -321,3 +321,30 @@ test('přidání a odebrání práce zachovává přesnou délku stávajících 
     assert.deepEqual(client.writes()[0].body.items[0], retained);
   }
 });
+
+test('vlastní pole výkazu: nový řádek a schéma mají stabilní identifikátory', async () => {
+  const client = new FakeClient({
+    'GET /invoices/42': { id: 42, status: 'draft' },
+    'GET /invoices/42/work-report': { title: 'Syntetický výkaz', items: [] },
+  });
+  const tool = TOOLS_BY_NAME.get('add_work_report_entry');
+  for (const key of ['custom_text_1', 'custom_text_2', 'custom_text_3']) {
+    assert.equal(tool.inputSchema.properties[key].maxLength, 255);
+  }
+  await run(client, 'add_work_report_entry', { invoice_id: 42, description: 'Práce', hours: 1, rate: 1000, custom_text_1: 'Číslo úkolu 😀' });
+  assert.equal(client.writes()[0].body.items[0].custom_text_1, 'Číslo úkolu 😀');
+});
+
+for (const value of ['ř'.repeat(256), 123]) {
+  test(`vlastní pole výkazu: předá chybu validace API (${typeof value})`, async () => {
+    const error = Object.assign(new Error('validation_failed'), { status: 400, payload: { error: { code: 'validation_failed' } } });
+    const client = new FakeClient({
+      'GET /invoices/42': { id: 42, status: 'draft' },
+      'GET /invoices/42/work-report': { title: 'Syntetický výkaz', items: [] },
+      'PUT /invoices/42/work-report': error,
+    });
+    await assert.rejects(run(client, 'add_work_report_entry', { invoice_id: 42, description: 'Práce', hours: 1, rate: 1000, custom_text_1: value }), e => e === error);
+    assert.equal(client.writes().length, 1);
+    assert.equal(client.writes()[0].body.items[0].custom_text_1, value);
+  });
+}

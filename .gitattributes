@@ -72,3 +72,5 @@ api/tests/Fixtures/eet/*.xml -text
 # sjednotí konce řádků na LF, fixtury proto musí zůstat v LF i na Windows checkoutu.
 api/tests/Fixtures/WorkReport/default-output/* text eol=lf
 api/resources/eet/ca/*.pem -text -diff
+
+api/tests/Fixtures/WorkReport/custom-fields-output/* text eol=lf

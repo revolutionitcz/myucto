@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkReportCustomFieldsValues from '@/components/invoices/WorkReportCustomFieldsValues.vue'
 import BillingRecap from '@/components/work-reports/BillingRecap.vue'
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -290,7 +291,7 @@ async function submit(decision: 'approve' | 'reject') {
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
                   <tr v-for="it in data.work_report.items" :key="it.id">
-                    <td class="px-4 py-2 whitespace-pre-wrap text-neutral-800">{{ it.description }}</td>
+                    <td class="px-4 py-2 whitespace-pre-wrap text-neutral-800">{{ it.description }}<WorkReportCustomFieldsValues :item="it" :definitions="data.work_report.effective_custom_fields" :options="data.work_report.effective_display_options" recipient /></td>
                     <td v-if="wrHasDates" class="px-3 py-2 whitespace-nowrap text-neutral-600">{{ fmtDate(it.work_date) }}</td>
                     <td v-if="wrOptions.hours" class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ fmtHours(it.hours) }}</td>
                     <td v-if="wrOptions.rate" class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ fmtMoney(it.rate, data.invoice.currency) }}</td>

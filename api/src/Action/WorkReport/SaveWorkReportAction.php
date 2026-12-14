@@ -164,6 +164,22 @@ final class SaveWorkReportAction
             return Json::error($response, 'validation_failed', $e->getMessage(), 400);
         }
 
+        $definitionQuery = $this->db->pdo()->prepare('SELECT work_report_custom_fields FROM supplier WHERE id = ?');
+        $definitionQuery->execute([SupplierGuard::currentId($request)]);
+        $definitions = \MyInvoice\Service\WorkReport\WorkReportCustomFields::decode($definitionQuery->fetchColumn()) ?? [];
+        foreach ($items ?? [] as $index => $item) {
+            foreach (\MyInvoice\Service\WorkReport\WorkReportCustomFields::KEYS as $key) {
+                if (!array_key_exists($key, $item)) continue;
+                try {
+                    $items[$index][$key] = \MyInvoice\Service\WorkReport\WorkReportCustomFields::value($item[$key]);
+                } catch (\InvalidArgumentException $e) {
+                    $label = $definitions[$key]['label'] ?? $key;
+                    if ($label === '') $label = $key;
+                    return Json::error($response, 'validation_failed', 'Řádek ' . ($index + 1) . ': pole „' . $label . '“: ' . $e->getMessage(), 400);
+                }
+            }
+        }
+
         // Validace — popisujeme řádky 1-based (uživatelsky srozumitelné). Frontend
         // by měl prázdné řádky filtrovat před odesláním (inv. položka totals by se
         // jinak nesedla s uloženým výkazem).
@@ -204,6 +220,9 @@ final class SaveWorkReportAction
             if ($this->repo->findByInvoice($invoiceId, SupplierGuard::currentId($request)) !== $stored) throw new \DomainException('Výkaz byl mezitím změněn. Obnovte jej před uložením.');
             if ($snapshot === null && $this->repo->hasBillingItems($invoiceId, SupplierGuard::currentId($request))) {
                 throw new \DomainException('Nejprve odeberte z faktury propojené položky účtování, potom vypněte cenové ujednání.');
+            }
+            if ($items !== null) {
+                $items = \MyInvoice\Service\WorkReport\StoredWorkReportItemColumns::carryOver($items, $stored['items'] ?? []);
             }
             $id = $this->repo->save($invoiceId, SupplierGuard::currentId($request), $projectId, $title, $items, $vatRateId);
             $this->repo->saveBilling($invoiceId, SupplierGuard::currentId($request), $templateId === null ? null : (int) $templateId, $snapshot, $period);

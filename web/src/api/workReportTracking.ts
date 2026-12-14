@@ -24,6 +24,9 @@ publicApi.interceptors.request.use((config) => {
 })
 
 export interface WrPreviewItem {
+  custom_text_1?: string | null
+  custom_text_2?: string | null
+  custom_text_3?: string | null
   description: string
   work_date: string | null
   duration_minutes?: number | null
@@ -41,6 +44,7 @@ export interface WrPreviewMaterial {
 }
 
 export interface WrPreviewReport {
+  effective_custom_fields?: import('./invoices').WorkReportCustomFields | null
   prices_include_vat?: boolean
   billing_enabled?: boolean
   billing_preview?: PublicWorkReportBillingPreview | null

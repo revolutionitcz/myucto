@@ -27,7 +27,7 @@
   <tbody>
     {% for it in work_report.items %}
     <tr>
-      <td>{{ it.description|nl2br }}</td>
+      <td>{{ it.description|nl2br }}{% for key, definition in work_report.effective_custom_fields|default({}) %}{% if definition.enabled and wr_display[key]|default(false) and it[key]|default('') is not empty %}<br><span style="font-size:85%;color:#666">{{ definition.label }}: {{ it[key] }}</span>{% endif %}{% endfor %}</td>
       {% if wr_has_dates %}<td class="nowrap">{% if it.work_date %}{{ it.work_date|date(date_format) }}{% endif %}</td>{% endif %}
 {% if wr_display.hours %}      <td class="num nowrap">{% if it.duration_display is defined and it.duration_display is not null %}{{ it.duration_display }}{% else %}{{ it.hours|number_format(hours_dec, decimal_sep, thousand_sep) }}{% endif %}</td>
 {% endif %}

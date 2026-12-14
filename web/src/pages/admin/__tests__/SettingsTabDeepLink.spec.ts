@@ -255,7 +255,7 @@ describe('Nastavení — drobné volby fakturace', () => {
 })
 
 describe('Nastavení — podoba výkazu práce', () => {
-  const DEFAULTS = { compact: false, date: true, hours: true, rate: true, amount: true }
+  const DEFAULTS = { custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: false, date: true, hours: true, rate: true, amount: true }
 
   // BEZ OPRAVY PADÁ: každé uložení poslalo výslednou podobu, takže z firmy bez nastavení
   // (NULL) se stala výslovná hodnota.

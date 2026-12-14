@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { WorkReportCustomFields } from '@/api/invoices'
+import { enabledWorkReportCustomFields } from '@/utils/workReportCustomFields'
 import { useI18n } from 'vue-i18n'
 import type { WorkReportDisplayOptions } from '@/api/invoices'
 
@@ -7,11 +9,14 @@ const props = defineProps<{
   modelValue?: Partial<WorkReportDisplayOptions> | null
   defaults?: Partial<WorkReportDisplayOptions> | null
   inheritable?: boolean
+  definitions?: WorkReportCustomFields | null
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: WorkReportDisplayOptions | null] }>()
 const { t } = useI18n()
+const fields = computed(() => enabledWorkReportCustomFields(props.definitions))
 const options = computed<WorkReportDisplayOptions>(() => ({
   compact: false, date: true, hours: true, rate: true, amount: true,
+  custom_text_1: false, custom_text_2: false, custom_text_3: false,
   ...props.defaults, ...props.modelValue,
 }))
 const inherited = computed(() => props.inheritable && props.modelValue == null)
@@ -43,6 +48,11 @@ function setOption(key: keyof WorkReportDisplayOptions, event: Event) {
           {{ t(`workReportDisplay.${key}`) }}
         </label>
       </div>
+      <label v-for="field in fields" :key="field.key" class="flex items-center gap-2 text-sm">
+        <input type="checkbox" :checked="options[field.key] ?? false" :data-test="`work-report-column-${field.key}`"
+          class="rounded border-neutral-300 text-primary-600" @change="setOption(field.key, $event)" />
+        {{ t('workReportCustomFields.show_recipient', { label: field.label }) }}
+      </label>
       <p class="text-xs text-neutral-500">{{ t('workReportDisplay.hint') }}</p>
     </template>
   </fieldset>

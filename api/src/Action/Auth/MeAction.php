@@ -97,6 +97,8 @@ final class MeAction
                 : '0 AS invoice_pdf_show_line_discount';
             $workReportSelect = $this->db->hasColumn('supplier', 'work_report_display_options')
                 ? 'work_report_display_options' : 'NULL AS work_report_display_options';
+            $workReportCustomSelect = $this->db->hasColumn('supplier', 'work_report_custom_fields')
+                ? 'work_report_custom_fields' : 'NULL AS work_report_custom_fields';
             $hourlyRateSelect = $this->db->hasColumn('supplier', 'default_hourly_rate')
                 ? 'default_hourly_rate' : '0 AS default_hourly_rate';
             // Výkazy práce na úvodní stránce (migrace 2312), výchozí zapnuto i bez migrace.
@@ -123,7 +125,7 @@ final class MeAction
             $cacheKey = 'me:suppliers:' . ($allowed === [] ? 'all' : implode(',', $allowed))
                 . ':' . ($ossSelect === 'oss_enabled' ? '1' : '0') . ':client-ai'
                 . ':' . ($simplifiedSelect === 'simplified_hide_customer_default' ? '1' : '0')
-                . ':legal-form:work-report-display:' . $workReportSelect
+                . ':legal-form:work-report-display:' . $workReportSelect . ':custom:' . $workReportCustomSelect
                 . ':hourly-rate:' . $hourlyRateSelect
                 . ':dashboard-work-reports:' . $dashboardWorkReportsSelect
                 . ':tags:' . $tagsSelect
@@ -133,7 +135,7 @@ final class MeAction
             $suppliers = (array) $this->cache->remember(
                 EntityCache::GROUP_SUPPLIER,
                 $cacheKey,
-                function () use ($where, $params, $ossSelect, $simplifiedSelect, $lineDiscountSelect, $workReportSelect, $hourlyRateSelect, $dashboardWorkReportsSelect, $tagsSelect, $stockFifoSelect, $stockFifoAccountingSelect): array {
+                function () use ($where, $params, $ossSelect, $simplifiedSelect, $lineDiscountSelect, $workReportSelect, $workReportCustomSelect, $hourlyRateSelect, $dashboardWorkReportsSelect, $tagsSelect, $stockFifoSelect, $stockFifoAccountingSelect): array {
                     $stmt = $this->db->pdo()->prepare(
                         // dic + adresa: dashboard pod názvem firmy vypisuje identifikaci
                         // (IČ · DIČ · adresa) na jeden řádek — bez nich by musel dělat
@@ -142,7 +144,7 @@ final class MeAction
                                 is_vat_payer, is_identified, taxpayer_type,
                                 default_payment_due_days, default_payment_due_unit, default_prices_include_vat, default_rounding_mode,
                                 allow_refund_invoices, auto_send_reminders, payment_thanks_enabled, payment_thanks_default_checked,
-                                ' . $lineDiscountSelect . ', ' . $workReportSelect . ', ' . $hourlyRateSelect . ', ' . $dashboardWorkReportsSelect . ', ' . $tagsSelect . ',
+                                ' . $lineDiscountSelect . ', ' . $workReportSelect . ', ' . $workReportCustomSelect . ', ' . $hourlyRateSelect . ', ' . $dashboardWorkReportsSelect . ', ' . $tagsSelect . ',
                                 ' . $simplifiedSelect . ',
                                 accounting_mode, accounting_enabled, payroll_enabled, stock_enabled, ' . $stockFifoSelect . ', ' . $stockFifoAccountingSelect . ',
                                 dimensions_enabled, fiscal_year_start_month, ' . $ossSelect . ',
@@ -259,6 +261,7 @@ final class MeAction
             // odběratele" při zaškrtnutí zjednodušeného dokladu.
             $s['simplified_hide_customer_default'] = (bool) ($s['simplified_hide_customer_default'] ?? false);
             // Rozpis slevy z ceníku na PDF (migrace 2035), editor podle ní ukáže u řádku pole „Sleva %".
+            $s['work_report_custom_fields'] = \MyInvoice\Service\WorkReport\WorkReportCustomFields::decode($s['work_report_custom_fields'] ?? null);
             $s['work_report_display_options'] = \MyInvoice\Service\WorkReport\WorkReportDisplayOptions::resolve($s['work_report_display_options'] ?? null);
             // Výkazy práce na úvodní stránce (migrace 2312), výchozí zapnuto.
             $s['dashboard_work_reports'] = (bool) ($s['dashboard_work_reports'] ?? true);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { INVOICE_ITEM_FIELDS } from '../src/tools.mjs';
+import { INVOICE_ITEM_FIELDS, WORK_REPORT_ITEM_FIELDS } from '../src/tools.mjs';
 import { PURCHASE_ITEM_FIELDS } from '../src/purchase-tools.mjs';
 
 /**
@@ -18,6 +18,10 @@ import { PURCHASE_ITEM_FIELDS } from '../src/purchase-tools.mjs';
 const SNAPSHOT = new URL('../../db/schema.snapshot.json', import.meta.url);
 
 const TABLES = [
+  {
+    table: 'work_report_items', fields: WORK_REPORT_ITEM_FIELDS, aliases: {},
+    serverOwned: { work_report_id: 'výkaz určuje cesta', total_amount: 'částku počítá server', order_index: 'pořadí určuje pořadí poslaných řádků' },
+  },
   {
     table: 'invoice_items',
     fields: INVOICE_ITEM_FIELDS,

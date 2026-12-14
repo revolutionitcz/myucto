@@ -12,7 +12,7 @@ function mountSettings(props: Record<string, unknown> = {}) {
 
 describe('Zobrazení výkazu práce', () => {
   it('převezme výchozí nastavení a při vypnutí dědění vytvoří vlastní výjimku', async () => {
-    const wrapper = mountSettings({ modelValue: null, inheritable: true, defaults: { compact: true, rate: false, amount: false } })
+    const wrapper = mountSettings({ modelValue: null, inheritable: true, defaults: { custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: true, rate: false, amount: false } })
     expect(wrapper.get<HTMLInputElement>('[data-test="work-report-inherit"]').element.checked).toBe(true)
     expect(wrapper.find('[data-test="work-report-compact"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="work-report-column-rate"]').exists()).toBe(false)
@@ -20,7 +20,7 @@ describe('Zobrazení výkazu práce', () => {
     expect(wrapper.text()).not.toContain('workReportDisplay.hint')
     await wrapper.get('[data-test="work-report-inherit"]').setValue(false)
     const custom = wrapper.emitted('update:modelValue')?.[0]
-    expect(custom).toEqual([{ compact: true, date: true, hours: true, rate: false, amount: false }])
+    expect(custom).toEqual([{ custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: true, date: true, hours: true, rate: false, amount: false }])
     await wrapper.setProps({ modelValue: custom![0] as Record<string, boolean> })
     expect(wrapper.get<HTMLInputElement>('[data-test="work-report-compact"]').element.checked).toBe(true)
     expect(wrapper.get<HTMLInputElement>('[data-test="work-report-column-rate"]').element.checked).toBe(false)
@@ -28,9 +28,9 @@ describe('Zobrazení výkazu práce', () => {
   })
 
   it('umožní samostatně změnit sloupec a obnovit dědění', async () => {
-    const wrapper = mountSettings({ modelValue: { rate: false }, inheritable: true, defaults: { compact: true } })
+    const wrapper = mountSettings({ modelValue: { rate: false }, inheritable: true, defaults: { custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: true } })
     await wrapper.get('[data-test="work-report-column-amount"]').setValue(false)
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{ compact: true, date: true, hours: true, rate: false, amount: false }])
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{ custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: true, date: true, hours: true, rate: false, amount: false }])
     await wrapper.get('[data-test="work-report-inherit"]').setValue(true)
     expect(wrapper.emitted('update:modelValue')?.[1]).toEqual([null])
   })
@@ -41,6 +41,6 @@ describe('Zobrazení výkazu práce', () => {
     expect(wrapper.find('[data-test="work-report-column-amount"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('workReportDisplay.hint')
     await wrapper.get('[data-test="work-report-compact"]').setValue(true)
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{ compact: true, date: true, hours: true, rate: true, amount: true }])
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{ custom_text_1: false, custom_text_2: false, custom_text_3: false, compact: true, date: true, hours: true, rate: true, amount: true }])
   })
 })

@@ -1,4 +1,12 @@
 {
+  "workReportCustomFields": {
+    "title": "Work report custom fields",
+    "hint": "Enabled fields appear in the editor. Recipients see them only when separately permitted in the work report display settings. Renaming or disabling preserves previously issued reports.",
+    "use": "Use field {number}",
+    "label": "Field {number} label",
+    "show_recipient": "Show to recipient: {label}",
+    "disabled": "field is disabled"
+  },
   "document_list_filter": {
     "select_row": "Select document {document}",
     "open": "Advanced filters",
