@@ -110,6 +110,22 @@ final class WorkReportCustomFieldsTest extends TestCase
         self::assertSame($before, \MyInvoice\Service\WorkReport\WorkReportBilling::calculate($report));
     }
 
+    public function testAnonymizedDefinitionsKeepTheirShapeAndValidation(): void
+    {
+        $pseudonymizer = new \MyInvoice\Service\Anonymization\Pseudonymizer('work-report-synthetic-unit-secret');
+        $original = 'Zkušební Montáže s.r.o.';
+        $pseudonymizer->partyName($original);
+        $scrubber = new \MyInvoice\Service\Anonymization\TextScrubber($pseudonymizer);
+        $definitions = ['custom_text_1' => ['enabled' => true, 'label' => $original]];
+        $anonymized = $scrubber->scrubJson(Fields::encode($definitions));
+        self::assertStringNotContainsString($original, $anonymized);
+        $decoded = Fields::decode($anonymized);
+        self::assertTrue($decoded['custom_text_1']['enabled']);
+        self::assertSame(['custom_text_1'], array_keys($decoded));
+        self::assertSame(Fields::validate($decoded), $decoded);
+        self::assertStringNotContainsString($original, $scrubber->scrub('Kontakt ' . $original));
+    }
+
     public static function scenarios(): iterable
     {
         foreach (['visible', 'hidden', 'disabled', 'renamed'] as $scenario) yield $scenario => [$scenario];
